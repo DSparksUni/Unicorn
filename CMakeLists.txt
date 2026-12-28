@@ -1,17 +1,6 @@
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.15)
 
 project(uni C CXX)
-
-if (WIN32)
-    set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreadedDLL")
-
-    # Strip the debug CRT flag injected by CMake's Clang/Windows platform file
-    # and replace with the release CRT, matching what the prebuilt LLVM libs were built against.
-    string(REPLACE "--dependent-lib=msvcrtd" "--dependent-lib=msvcrt"
-        CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
-    string(REPLACE "-D_DEBUG" ""
-        CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG}")
-endif (WIN32)
 
 set(CMAKE_CXX_STANDARD 20)
 
