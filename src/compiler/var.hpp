@@ -26,7 +26,7 @@ SOFTWARE.
 
 #include <string_view>
 
-#include "word.hpp"
+#include "types.hpp"
 
 namespace uni {
     struct Variable {

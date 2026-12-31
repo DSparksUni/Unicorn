@@ -28,9 +28,9 @@ SOFTWARE.
 #include <memory>
 #include <string_view>
 #include <unordered_map>
-#include <variant>
 #include <optional>
 
+#include "parser.hpp"
 #include "var.hpp"
 #include "word.hpp"
 
@@ -43,8 +43,6 @@ namespace uni {
 
     class NameRegistry {
     public:
-        using bind_type = std::variant<Variable*, Word*, Def*>;
-
         NameRegistry();
 
         Variable* addVariable(Variable var);
@@ -55,15 +53,25 @@ namespace uni {
         bool bind(Word* word);
         bool bind(Def* def);
 
-        std::optional<bind_type> find(std::string name) const;
+        std::optional<name_bind_t> find(std::string name) const;
 
     private:
-        bool bind(std::string name, bind_type value);
+        bool bind(std::string name, name_bind_t value);
 
         std::vector<std::unique_ptr<Variable>> m_variables;
         std::vector<std::unique_ptr<Word>> m_words;
         std::vector<std::unique_ptr<Def>> m_defs;
 
-        std::unordered_map<std::string, bind_type> m_registry;
+        std::unordered_map<std::string, name_bind_t> m_registry;
     };
+
+    struct ResolveContext {
+        NameRegistry& registry;
+        std::vector<name_bind_t> locals;
+        size_t scope_start;
+        std::vector<Def*> expansions;
+        bool is_global;
+    };
+
+    bool resolve(OpBlock* program, NameRegistry& registry);
 }

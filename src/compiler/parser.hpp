@@ -27,6 +27,7 @@ SOFTWARE.
 #include <memory>
 
 #include "lexer.hpp"
+#include "types.hpp"
 
 namespace uni {
     enum class OpType {
@@ -71,6 +72,7 @@ namespace uni {
 
     struct OpWord : Op {
         std::string_view name;
+        name_bind_t target;
 
         virtual ~OpWord() = default;
     };
@@ -107,12 +109,14 @@ namespace uni {
         std::string_view type_name;
         std::unique_ptr<OpBlock> init;
         bool is_mut;
+        Variable* target = nullptr;
 
         virtual ~OpLet() = default;
     };
 
     struct OpStore : Op {
         std::string_view name;
+        Variable* target = nullptr;
 
         virtual ~OpStore() = default;
     };
@@ -121,12 +125,14 @@ namespace uni {
         struct FuncArg {
             std::string_view name;
             std::string_view type_name;
+            Variable* var = nullptr;
         };
 
         std::string_view name;
         std::vector<FuncArg> args;
         std::vector<std::string_view> rets;
         std::unique_ptr<OpBlock> body;
+        Word* word = nullptr;
 
         virtual ~OpFunc() = default;
     };

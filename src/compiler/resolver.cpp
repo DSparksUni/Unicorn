@@ -25,11 +25,23 @@ SOFTWARE.
 #include "resolver.hpp"
 
 #include <iostream>
-#include <cstdio>
+#include <cstdlib>
 
 #include "builtins.hpp"
 
+static bool resolve_block(uni::ResolveContext& ctx, uni::OpBlock* block);
+static bool resolve_op(uni::ResolveContext& ctx, uni::Op* raw_op);
+
 namespace uni {
+    bool resolve(OpBlock* program, NameRegistry& registry) {
+        ResolveContext ctx{
+            .registry = registry,
+            .scope_start = 0,
+            .is_global = true
+        };
+        return resolve_block(ctx, program);
+    }
+
     NameRegistry::NameRegistry() {
         for(const Word& word : builtin_words) {
             Word* builtin = addWord(word);
@@ -64,31 +76,48 @@ namespace uni {
 
     bool NameRegistry::bind(Variable* var) {
         std::string name(var->name);
-        bind_type value = var;
+        name_bind_t value = var;
         return bind(name, value);
     }
 
     bool NameRegistry::bind(Word* word) {
         std::string name(word->name);
-        bind_type value = word;
+        name_bind_t value = word;
         return bind(name, value);
     }
 
     bool NameRegistry::bind(Def* def) {
         std::string name(def->name);
-        bind_type value = def;
+        name_bind_t value = def;
         return bind(name, value);
     }
 
-    bool NameRegistry::bind(std::string name, bind_type value) {
+    bool NameRegistry::bind(std::string name, name_bind_t value) {
         if(m_registry.find(name) != m_registry.end()) return false;
         m_registry.insert({name, value});
         return true;
     }
 
-    std::optional<NameRegistry::bind_type> NameRegistry::find(std::string name) const {
+    std::optional<name_bind_t> NameRegistry::find(std::string name) const {
         auto it = m_registry.find(name);
         if(it == m_registry.end()) return std::nullopt;
         return it->second;
     }
 }
+
+static bool resolve_block(uni::ResolveContext& ctx, uni::OpBlock* block) {
+
+}
+
+static bool resolve_op(uni::ResolveContext& ctx, uni::Op* raw_op) {
+    switch(raw_op->type) {
+        case uni::OpType::UNI_OP_PUSH_INT:
+        case uni::OpType::UNI_OP_PUSH_FLOAT:
+        case uni::OpType::UNI_OP_PUSH_STR: break;
+
+        case uni::OpType::UNI_OP_WORD: {
+            auto op = dynamic_cast<uni::OpWord*>(raw_op);
+        }
+    }
+}
+
