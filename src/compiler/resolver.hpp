@@ -53,7 +53,8 @@ namespace uni {
         bool bind(Word* word);
         bool bind(Def* def);
 
-        std::optional<name_bind_t> find(std::string name) const;
+        std::optional<name_bind_t> find(const std::string& name) const;
+        std::optional<name_bind_t> find(std::string_view name) const;
 
     private:
         bool bind(std::string name, name_bind_t value);

@@ -24,13 +24,13 @@ SOFTWARE.
 
 #include <iostream>
 #include <optional>
-#include <filesystem>
 
 #include <cxxopts.hpp>
 
 #include "compiler/util.hpp"
 #include "compiler/lexer.hpp"
 #include "compiler/parser.hpp"
+#include "compiler/resolver.hpp"
 #include "compiler/typecheck.hpp"
 #include "compiler/emitter.hpp"
 
@@ -67,6 +67,9 @@ int main(int argc, char** argv) {
     std::unique_ptr<uni::OpBlock> program = parser.parseProgram();
     if(!program) return -1;
     if(input.print_ops) std::cout << uni::opToString(program.get()) << '\n';
+
+    uni::NameRegistry registry;
+    if(!uni::resolve(program.get(), registry)) return -1;
 
     if(!uni::typecheck(program.get())) return -1;
 
